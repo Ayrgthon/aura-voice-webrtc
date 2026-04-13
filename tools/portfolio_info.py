@@ -32,7 +32,7 @@ class PortfolioInfoTool(BaseTool):
             properties={
                 "category": types.Schema(
                     type="STRING",
-                    enum=["projects", "skills", "experience", "education", "contact", "summary", "all"],
+                    enum=["projects", "skills", "experience", "education", "contact", "summary", "awards", "interests", "all"],
                     description="Categoria de informacion solicitada",
                 )
             },

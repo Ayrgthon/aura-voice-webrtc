@@ -106,7 +106,7 @@ class VoiceSession:
             speech_config=types.SpeechConfig(
                 language_code="es-CO",
                 voice_config=types.VoiceConfig(
-                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Leda")
+                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore")
                 )
             ),
             context_window_compression=types.ContextWindowCompressionConfig(
@@ -217,6 +217,8 @@ class VoiceSession:
         slog("=" * 60)
 
     async def _send_audio(self, session) -> None:
+        import numpy as np
+        chunks_sent = 0
         while True:
             chunk = await self._audio.read_mic()
             if not chunk:
@@ -224,6 +226,15 @@ class VoiceSession:
                 return
             if self._mute_input:
                 continue
+
+            # Diagnostic: log chunk info periodically
+            if chunks_sent < 3 or chunks_sent % 100 == 0:
+                samples = np.frombuffer(chunk, dtype=np.int16)
+                abs_max = np.abs(samples).max() if len(samples) > 0 else 0
+                slog(f"SEND_AUDIO chunk {chunks_sent}: len={len(chunk)} bytes, "
+                     f"samples={len(samples)}, abs_max={abs_max}, "
+                     f"mime=audio/pcm;rate={self._config.input_sample_rate}")
+
             try:
                 await session.send_realtime_input(
                     audio=types.Blob(
@@ -232,6 +243,7 @@ class VoiceSession:
                     )
                 )
                 self._send_count += 1
+                chunks_sent += 1
                 if self._metrics:
                     self._metrics.add_audio_chunk_sent()
             except Exception as e:
@@ -275,11 +287,13 @@ class VoiceSession:
 
         if sc.input_transcription and sc.input_transcription.text:
             self._last_activity_time = time.monotonic()
+            slog(f"USER: {sc.input_transcription.text}")
             if self._metrics:
                 self._metrics.add_input_transcript(sc.input_transcription.text)
 
         if sc.output_transcription and sc.output_transcription.text:
             assistant_output = True
+            slog(f"ASSISTANT: {sc.output_transcription.text}")
             if self._metrics:
                 self._metrics.add_output_transcript(sc.output_transcription.text)
 

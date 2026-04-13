@@ -6,7 +6,7 @@ from aiortc import MediaStreamTrack
 import numpy as np
 
 from src.audio.output_track import OutputAudioTrack
-from utils.audio_convert import webrtc_to_gemini, gemini_to_webrtc
+from utils.audio_convert import gemini_to_webrtc
 from utils.session_log import slog
 
 
@@ -25,10 +25,11 @@ class WebRTCAudioAdapter:
     """
 
     # Target chunk size for Gemini (20ms at 16kHz = 640 bytes)
+    # Frame: 960 samples/ch * 2ch = 1920 interleaved → 320 samples after ÷6
     GEMINI_CHUNK_SIZE = 640
 
     def __init__(self) -> None:
-        self._input_queue: asyncio.Queue[bytes] = asyncio.Queue(maxsize=100)
+        self._input_queue: asyncio.Queue[bytes] = asyncio.Queue(maxsize=25)  # 25 * 20ms = 500ms max buffer
         self._output_track = OutputAudioTrack()
         self._input_track: MediaStreamTrack | None = None
         self._interrupted = False
@@ -64,34 +65,77 @@ class WebRTCAudioAdapter:
 
     async def _receive_loop(self) -> None:
         """Continuously receive audio from the input track and queue it."""
-        buffer = np.array([], dtype=np.int16)
+        frame_count = 0
+        max_seen = 0
+        dropped_chunks = 0
 
         try:
             while self._connected and self._input_track:
                 try:
                     frame = await self._input_track.recv()
 
+                    # Full frame diagnostics for first 3 frames
+                    if frame_count < 3:
+                        slog(f"Frame {frame_count} RAW: "
+                             f"sample_rate={frame.sample_rate}, "
+                             f"channels={frame.layout.channels}, "
+                             f"format={frame.format.name}, "
+                             f"samples={frame.samples}, "
+                             f"pts={frame.pts}, "
+                             f"time_base={frame.time_base}")
+
                     # Convert AudioFrame to numpy array
-                    # frame.to_ndarray() returns shape (channels, samples)
                     samples = frame.to_ndarray()
+
+                    # Detailed debug for first frames
+                    if frame_count < 3:
+                        flat = samples.flatten()
+                        non_zero = np.count_nonzero(flat)
+                        slog(f"Frame {frame_count} NUMPY: "
+                             f"shape={samples.shape}, dtype={samples.dtype}, "
+                             f"min={flat.min()}, max={flat.max()}, "
+                             f"non_zero={non_zero}/{len(flat)}, "
+                             f"first_20={flat[0:20].tolist()}")
+
+                    # Debug logging for loud frames
+                    abs_max = np.abs(samples).max()
+                    if abs_max > max_seen:
+                        max_seen = abs_max
+                        if frame_count >= 3 and abs_max > 1000:
+                            flat = samples.flatten()
+                            slog(f"Frame {frame_count} LOUD: abs_max={abs_max:.0f}, "
+                                 f"first_10={flat[0:10].tolist()}")
+                    frame_count += 1
+
                     if samples.ndim > 1:
-                        samples = samples[0]  # Take first channel if stereo
-                    samples = samples.astype(np.int16)
+                        samples = samples[0]
 
-                    # Accumulate in buffer
-                    buffer = np.concatenate([buffer, samples])
+                    # Handle different audio formats
+                    if samples.dtype in (np.float32, np.float64):
+                        samples = (samples * 32768.0).clip(-32768, 32767).astype(np.int16)
+                    elif samples.dtype != np.int16:
+                        samples = samples.astype(np.int16)
 
-                    # Convert to Gemini format when we have enough
-                    # We want to send ~20ms chunks (960 samples at 48kHz → 320 samples at 16kHz)
-                    while len(buffer) >= 960:
-                        chunk_48k = buffer[:960]
-                        buffer = buffer[960:]
+                    # Handle stereo: interleaved L,R,L,R...
+                    # samples=960 per channel, 1920 total interleaved
+                    # Take every 6th sample: stereo->mono (÷2) + 48k->16k (÷3)
+                    # Result: 1920/6 = 320 samples at 16kHz (20ms)
+                    samples_16k = samples[::6].copy()
+                    chunk_bytes = samples_16k.astype(np.int16).tobytes()
 
-                        # Convert 48kHz → 16kHz
-                        chunk_16k = webrtc_to_gemini(chunk_48k)
+                    # Log chunk being sent for first frame
+                    if frame_count == 1:
+                        slog(f"CHUNK TO GEMINI: len={len(chunk_bytes)} bytes, "
+                             f"samples={len(samples_16k)}, "
+                             f"duration_ms={len(samples_16k)/16:.1f}, "
+                             f"original_interleaved={len(samples)}")
 
-                        if len(chunk_16k) > 0 and not self._input_queue.full():
-                            self._input_queue.put_nowait(chunk_16k)
+                    if self._input_queue.full():
+                        dropped_chunks += 1
+                        if dropped_chunks % 10 == 1:
+                            slog(f"WARNING: Queue full, dropped {dropped_chunks} chunks")
+                    else:
+                        self._input_queue.put_nowait(chunk_bytes)
 
                 except Exception as e:
                     if "MediaStreamError" in str(type(e).__name__):
@@ -144,9 +188,23 @@ class WebRTCAudioAdapter:
             self._output_track.push_samples(samples_48k)
 
     def interrupt(self) -> None:
-        """Clear pending audio (AudioSource protocol)."""
+        """Clear pending audio on both input and output (AudioSource protocol)."""
         self._interrupted = True
         self._output_track.clear_buffer()
+        # Also clear input queue to discard old audio
+        self._clear_input_queue()
+
+    def _clear_input_queue(self) -> None:
+        """Discard all pending input audio."""
+        cleared = 0
+        while not self._input_queue.empty():
+            try:
+                self._input_queue.get_nowait()
+                cleared += 1
+            except asyncio.QueueEmpty:
+                break
+        if cleared > 0:
+            slog(f"Cleared {cleared} chunks from input queue")
 
     def resume(self) -> None:
         """Resume audio playback (AudioSource protocol)."""

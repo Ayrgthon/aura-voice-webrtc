@@ -1,10 +1,12 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code when working with this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this project is
 
 **Portfolio Voice Assistant** is a real-time voice AI assistant for a personal portfolio website. It uses Google Gemini Live API for voice interaction and WebRTC for browser communication.
+
+**Locale:** Spanish (Colombia) — all system prompts, tool responses, and Gemini voice config (`es-CO`, voice "Leda") use Spanish.
 
 ## Running the app
 
@@ -57,6 +59,10 @@ Browser (WebRTC) ←→ FastAPI (aiortc) ←→ Gemini Live (WebSocket)
 
 All tools inherit `tools/base.py:BaseTool`. The `ToolRegistry` in `tools/__init__.py` auto-discovers subclasses. Tools `execute()` must return a JSON string. Include a `next_step` key to pass instructions back to Gemini.
 
+### Silence recovery
+
+`VoiceSession` has a watchdog that sends "nudge" prompts when no audio activity is detected for `SILENCE_TIMEOUT_SECONDS`. After `MAX_NUDGES` attempts, it continues waiting indefinitely (no auto-hangup).
+
 ### Audio format
 
 - **Input (browser → Gemini):** Opus 48kHz → PCM 16kHz (via soxr resample)
@@ -75,3 +81,13 @@ CLOUDFLARE_TURN_CREDENTIAL=your_credential
 1. **Phase 1 (done):** Basic structure with portfolio tool
 2. **Phase 2 (done):** WebRTC with aiortc + Cloudflare TURN
 3. **Phase 3:** Deploy to Fly.io
+
+## Deploying to Fly.io
+
+```bash
+fly deploy                              # deploy app
+fly secrets set GOOGLE_CLOUD_PROJECT=x  # set secrets (see .env.example)
+fly logs                                # view logs
+```
+
+Required secrets: `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, `GOOGLE_CREDENTIALS_JSON` (base64), `CLOUDFLARE_TURN_USERNAME`, `CLOUDFLARE_TURN_CREDENTIAL`

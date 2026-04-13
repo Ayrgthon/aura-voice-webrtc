@@ -147,8 +147,11 @@ def create_app() -> FastAPI:
 
         @pc.on("track")
         async def on_track(track):
-            slog(f"Track received: {track.kind}")
+            slog(f"Track received: kind={track.kind}, id={track.id}")
             if track.kind == "audio":
+                # Log codec info from the track
+                slog(f"Audio track details: readyState={track.readyState}")
+
                 adapter.set_input_track(track)
                 await adapter.start_receiving()
 
@@ -185,6 +188,11 @@ def create_app() -> FastAPI:
         # Process offer
         offer = RTCSessionDescription(sdp=request.sdp, type=request.type)
         await pc.setRemoteDescription(offer)
+
+        # Log audio codec from SDP
+        sdp_lines = request.sdp.split('\n')
+        audio_codecs = [l for l in sdp_lines if 'opus' in l.lower() or 'a=rtpmap' in l.lower()]
+        slog(f"SDP audio info: {audio_codecs[:5]}")
 
         # Create answer
         answer = await pc.createAnswer()

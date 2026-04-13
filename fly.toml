@@ -1,5 +1,5 @@
-app = "portfolio-voice-assistant"
-primary_region = "mia"
+app = "aura-voicebot"
+primary_region = "gru"
 
 [build]
   dockerfile = "Dockerfile"
@@ -14,7 +14,7 @@ primary_region = "mia"
   force_https = true
   auto_stop_machines = "stop"
   auto_start_machines = true
-  min_machines_running = 0
+  min_machines_running = 1
 
   [http_service.concurrency]
     type = "connections"

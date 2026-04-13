@@ -1,53 +1,143 @@
 {
-  "name": "Tu Nombre",
-  "title": "Software Engineer",
-  "summary": "Desarrollador de software con experiencia en sistemas de voz, inteligencia artificial y aplicaciones web. Apasionado por crear soluciones innovadoras que mejoren la experiencia del usuario.",
+  "name": "Ayrgthon Soraca",
+  "title": "Senior AI Engineer & Data Scientist",
+  "location": "Barranquilla, Colombia",
+  "summary": "Profesional de datos con experiencia integral en todo el ciclo de vida de los datos: analisis, deteccion de patrones, modelado predictivo y automatizacion de procesos. Especializado en ingenieria de IA, construyendo agentes de voz y texto en tiempo real, pipelines de MLOps y sistemas de datos robustos. Apasionado por la toma de decisiones basada en evidencia y la IA aplicada a escala.",
 
   "projects": [
     {
-      "name": "Portfolio Voice Assistant",
-      "description": "Asistente de voz en tiempo real usando Gemini Live API y WebRTC",
-      "technologies": ["Python", "FastAPI", "WebRTC", "Gemini Live API"],
-      "highlights": ["Comunicacion bidireccional de audio en tiempo real", "Soporte para multiples sesiones concurrentes"]
+      "name": "Agente de Voz para Help Desk (Indra)",
+      "description": "Agente de voz con Gemini Live para automatizacion de mesa de ayuda, permitiendo resolver solicitudes como reseteo de contrasenas, aprobacion de vacaciones y consultas de TI a traves de conversacion natural",
+      "technologies": ["Gemini Live", "WebRTC", "Graph RAG", "Python"],
+      "highlights": [
+        "Redujo duracion promedio de llamadas de 15 minutos a 2-3 minutos",
+        "Redujo costo por llamada de $1.00 a $0.07",
+        "Pipeline de audio personalizado con AEC, PLC, normalizacion de ganancia"
+      ]
     },
     {
-      "name": "Proyecto Ejemplo 2",
-      "description": "Descripcion del segundo proyecto",
-      "technologies": ["Tech1", "Tech2"],
-      "highlights": ["Highlight 1", "Highlight 2"]
+      "name": "Aura Mobile - Agente Autonomo Movil",
+      "description": "Agente de IA autonomo capaz de interactuar directamente con la pantalla y ejecutar tareas automatizadas a traves de MCPs personalizados",
+      "technologies": ["Python", "MCP", "Computer Vision", "LLM"],
+      "highlights": ["Interaccion directa con pantalla", "Ejecucion automatizada de tareas"]
+    },
+    {
+      "name": "Sistema de Asistente Personal",
+      "description": "Asistente de IA integral con memoria a largo plazo basada en Graph RAG e integraciones multi-plataforma para productividad y gestion del conocimiento",
+      "technologies": ["Graph RAG", "LangChain", "Python"],
+      "highlights": ["Memoria persistente", "Integraciones multi-servicio"]
+    },
+    {
+      "name": "Vuen-AI - Asistente Virtual E-commerce",
+      "description": "Solucion de IA conversacional para optimizar la experiencia de compra en plataformas de comercio electronico",
+      "technologies": ["LLM", "Python", "NLP"],
+      "highlights": ["Optimizacion de experiencia de compra", "Conversacion natural"]
+    },
+    {
+      "name": "Pipeline de Extraccion Multimodal (Empathy)",
+      "description": "Pipeline de agentes IA multimodal para automatizar la extraccion de registros de salud ocupacional desde formatos heterogeneos (Excel, PDFs, imagenes escaneadas)",
+      "technologies": ["LangGraph", "LangChain", "PostgreSQL", "Azure"],
+      "highlights": ["Actualizacion en tiempo real de base de datos", "Capa de calidad de datos con validaciones"]
+    },
+    {
+      "name": "Modelos Espacio-temporales de Biodiversidad (Cerrejon)",
+      "description": "Modelos predictivos de distribucion de especies y eventos de riesgo ecologico, combinando covariables espaciales con variables climaticas",
+      "technologies": ["PyTorch", "Deep Learning", "PySpark", "Airflow"],
+      "highlights": [
+        "Deteccion automatica de fauna en 20+ especies",
+        "Monitoreo ambiental continuo con minima intervencion humana"
+      ]
     }
   ],
 
   "skills": {
-    "languages": ["Python", "TypeScript", "JavaScript", "SQL"],
-    "frameworks": ["FastAPI", "React", "Next.js"],
-    "cloud": ["Google Cloud", "Azure", "Fly.io", "Vercel"],
-    "ai_ml": ["Gemini API", "OpenAI API", "LangChain"],
-    "other": ["WebRTC", "WebSockets", "Docker", "Git"]
+    "languages": ["Python", "SQL", "JavaScript", "TypeScript"],
+    "ai_ml": ["Gemini Live", "Vertex AI", "LangChain", "LangGraph", "PyTorch", "Deep Learning", "Computer Vision", "Graph RAG", "MLOps"],
+    "cloud": ["Google Cloud (GCP)", "Azure (Functions, Pipelines, Cosmos DB)", "Docker", "Kubernetes"],
+    "data": ["PostgreSQL", "Polars", "PySpark", "Airflow", "Tableau", "Power BI"],
+    "realtime": ["WebRTC", "WebSockets", "Procesamiento de Audio (AEC, PLC)"],
+    "other": ["Signal Processing", "Spatio-temporal Modeling", "Prompt Security (OWASP 2025)"]
   },
 
   "experience": [
     {
-      "company": "Empresa Ejemplo",
-      "role": "Software Engineer",
-      "period": "2022 - Presente",
-      "description": "Desarrollo de aplicaciones de voz y sistemas de IA",
-      "achievements": ["Logro 1", "Logro 2"]
+      "company": "Indra Group",
+      "role": "Senior AI Engineer and Data Scientist",
+      "period": "Diciembre 2025 - Presente",
+      "description": "Empresa global de servicios TI y tecnologia que provee soluciones de transformacion digital",
+      "achievements": [
+        "Disene y construi agentes de IA complementarios (voz y texto) para automatizacion de help desk",
+        "Desarrolle framework de agentes en tiempo real basado en maquina de estados con WebRTC",
+        "Cree modulo de seguridad de prompts alineado con estandares OWASP 2025",
+        "Desarrolle modelos ML para prediccion de comportamiento de servidores usando SVR"
+      ]
+    },
+    {
+      "company": "Empathy Salud Corporativa",
+      "role": "Data Scientist",
+      "period": "Mayo 2025 - Octubre 2025",
+      "description": "Consultoria de medicina ocupacional que provee servicios de salud y monitoreo de factores de desempeno laboral",
+      "achievements": [
+        "Disene pipeline de agentes IA multimodal para extraccion automatizada de registros de salud",
+        "Implemente capa de calidad de datos con reglas de validacion",
+        "Realice analisis poblacionales para perfilar grupos de riesgo ocupacional"
+      ]
+    },
+    {
+      "company": "Cerrejon Colombia",
+      "role": "Data Scientist",
+      "period": "Noviembre 2024 - Mayo 2025",
+      "description": "Operacion de mineria de carbon a cielo abierto, trabaje en conservacion de biodiversidad y proteccion ambiental",
+      "achievements": [
+        "Desarrolle modelos espacio-temporales para predecir patrones de distribucion de especies",
+        "Automatice deteccion de fauna usando modelos de deep learning pre-entrenados",
+        "Construi pipelines de deteccion automatizada con Airflow"
+      ]
     }
   ],
 
   "education": [
     {
-      "institution": "Universidad Ejemplo",
-      "degree": "Ingenieria de Sistemas",
-      "period": "2018 - 2022"
+      "institution": "Universidad del Norte",
+      "degree": "Doble titulacion: Matematicas y Ciencia de Datos",
+      "period": "2022 - Diciembre 2025",
+      "location": "Barranquilla, Colombia"
     }
   ],
 
+  "awards": [
+    {
+      "name": "1er Lugar - Competencia ICT Huawei Colombia",
+      "year": "2025",
+      "description": "Asistente virtual para personas con discapacidad visual"
+    },
+    {
+      "name": "Finalista Nacional - Tech4Good Colombia",
+      "year": "2024",
+      "description": "Guantes de deteccion de lenguaje de senas"
+    },
+    {
+      "name": "Ganador - Hackathon BarranquiIA",
+      "year": "2024",
+      "description": "Chatbot para educar ninos con autismo"
+    },
+    {
+      "name": "1er Lugar - Data Challenge Pro (Cerrejon)",
+      "year": "2023",
+      "description": "Solucion de ciencia de datos sobre impacto minero en biodiversidad"
+    }
+  ],
+
+  "interests": [
+    "Presidente de IEEE Computational Intelligence Society (CIS)",
+    "Miembro del Comite Cientifico de Ciencias Basicas en Universidad del Norte"
+  ],
+
   "contact": {
-    "email": "tu@email.com",
-    "linkedin": "https://linkedin.com/in/tu-perfil",
-    "github": "https://github.com/tu-usuario",
-    "website": "https://tu-portfolio.com"
+    "email": "ayrgthons@gmail.com",
+    "phone": "+573169029000",
+    "linkedin": "https://linkedin.com/in/ayrgthon",
+    "github": "https://github.com/Ayrgthon",
+    "location": "Barranquilla, Colombia"
   }
 }

@@ -22,6 +22,8 @@ class OutputAudioTrack(MediaStreamTrack):
     SAMPLE_RATE = 48000
     CHANNELS = 1
     SAMPLES_PER_FRAME = 960  # 20ms at 48kHz
+    # Pre-buffer before starting playback (100ms = 4800 samples)
+    MIN_BUFFER_SAMPLES = 4800
 
     def __init__(self) -> None:
         super().__init__()
@@ -29,6 +31,7 @@ class OutputAudioTrack(MediaStreamTrack):
         self._start_time: float | None = None
         self._samples_sent: int = 0
         self._buffer: np.ndarray = np.array([], dtype=np.int16)
+        self._playback_started: bool = False
 
     def push_samples(self, samples: np.ndarray) -> None:
         """Push PCM samples (int16, 48kHz) to the output queue."""
@@ -59,15 +62,30 @@ class OutputAudioTrack(MediaStreamTrack):
         if now < expected_time:
             await asyncio.sleep(expected_time - now)
 
-        # Collect enough samples for one frame
+        # Collect samples from queue
         while len(self._buffer) < self.SAMPLES_PER_FRAME:
             try:
-                # Short timeout to maintain frame rate even without data
-                samples = await asyncio.wait_for(self._queue.get(), timeout=0.005)
+                # Longer timeout to handle jitter
+                samples = await asyncio.wait_for(self._queue.get(), timeout=0.02)
                 self._buffer = np.concatenate([self._buffer, samples])
             except asyncio.TimeoutError:
-                # No data available, fill with silence
+                # No data available
                 break
+
+        # If playback hasn't started, wait for minimum buffer
+        if not self._playback_started:
+            if len(self._buffer) >= self.MIN_BUFFER_SAMPLES:
+                self._playback_started = True
+            else:
+                # Output silence while buffering
+                frame_samples = np.zeros(self.SAMPLES_PER_FRAME, dtype=np.int16)
+                frame = AudioFrame(format="s16", layout="mono", samples=self.SAMPLES_PER_FRAME)
+                frame.sample_rate = self.SAMPLE_RATE
+                frame.pts = pts
+                frame.time_base = time_base
+                frame.planes[0].update(frame_samples.tobytes())
+                self._samples_sent += self.SAMPLES_PER_FRAME
+                return frame
 
         # Extract frame samples
         if len(self._buffer) >= self.SAMPLES_PER_FRAME:
@@ -95,6 +113,7 @@ class OutputAudioTrack(MediaStreamTrack):
     def clear_buffer(self) -> None:
         """Clear the audio buffer (for interruption handling)."""
         self._buffer = np.array([], dtype=np.int16)
+        self._playback_started = False  # Reset to allow pre-buffering again
         # Clear the queue
         while not self._queue.empty():
             try:
