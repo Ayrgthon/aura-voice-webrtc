@@ -126,7 +126,7 @@ class WebRTCAudioAdapter:
             return b"\x00" * self.GEMINI_CHUNK_SIZE
 
     def enqueue_audio(self, data: bytes) -> None:
-        """Send audio to browser (AudioSource protocol).
+        """Send audio to browser via output track (AudioSource protocol).
 
         Args:
             data: PCM 24kHz bytes from Gemini
@@ -137,7 +137,7 @@ class WebRTCAudioAdapter:
         if len(data) == 0:
             return
 
-        # Convert 24kHz → 48kHz
+        # Convert 24kHz → 48kHz for WebRTC
         samples_48k = gemini_to_webrtc(data)
 
         if len(samples_48k) > 0:
