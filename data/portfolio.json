@@ -1,0 +1,53 @@
+{
+  "name": "Tu Nombre",
+  "title": "Software Engineer",
+  "summary": "Desarrollador de software con experiencia en sistemas de voz, inteligencia artificial y aplicaciones web. Apasionado por crear soluciones innovadoras que mejoren la experiencia del usuario.",
+
+  "projects": [
+    {
+      "name": "Portfolio Voice Assistant",
+      "description": "Asistente de voz en tiempo real usando Gemini Live API y WebRTC",
+      "technologies": ["Python", "FastAPI", "WebRTC", "Gemini Live API"],
+      "highlights": ["Comunicacion bidireccional de audio en tiempo real", "Soporte para multiples sesiones concurrentes"]
+    },
+    {
+      "name": "Proyecto Ejemplo 2",
+      "description": "Descripcion del segundo proyecto",
+      "technologies": ["Tech1", "Tech2"],
+      "highlights": ["Highlight 1", "Highlight 2"]
+    }
+  ],
+
+  "skills": {
+    "languages": ["Python", "TypeScript", "JavaScript", "SQL"],
+    "frameworks": ["FastAPI", "React", "Next.js"],
+    "cloud": ["Google Cloud", "Azure", "Fly.io", "Vercel"],
+    "ai_ml": ["Gemini API", "OpenAI API", "LangChain"],
+    "other": ["WebRTC", "WebSockets", "Docker", "Git"]
+  },
+
+  "experience": [
+    {
+      "company": "Empresa Ejemplo",
+      "role": "Software Engineer",
+      "period": "2022 - Presente",
+      "description": "Desarrollo de aplicaciones de voz y sistemas de IA",
+      "achievements": ["Logro 1", "Logro 2"]
+    }
+  ],
+
+  "education": [
+    {
+      "institution": "Universidad Ejemplo",
+      "degree": "Ingenieria de Sistemas",
+      "period": "2018 - 2022"
+    }
+  ],
+
+  "contact": {
+    "email": "tu@email.com",
+    "linkedin": "https://linkedin.com/in/tu-perfil",
+    "github": "https://github.com/tu-usuario",
+    "website": "https://tu-portfolio.com"
+  }
+}

@@ -1,0 +1,19 @@
+# Core
+google-genai
+google-cloud-aiplatform
+numpy
+python-dotenv
+soxr
+
+# Web
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Metrics
+psutil
+
+# Testing
+pytest
+pytest-cov
+pytest-asyncio
