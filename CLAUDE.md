@@ -35,12 +35,23 @@ Browser (WebRTC) ←→ FastAPI (aiortc) ←→ Gemini Live (WebSocket)
 | File | Role |
 |---|---|
 | `main.py` | Entry point — loads config, runs uvicorn |
-| `src/server.py` | FastAPI app factory — HTTP/WebSocket routes |
+| `src/server.py` | FastAPI app with WebRTC endpoints (`/offer`, `/ice-config`, `/hangup`) |
 | `src/agent/session.py` | `VoiceSession` — Gemini Live API connection, tool dispatch |
 | `src/audio/protocol.py` | `AudioSource` Protocol — interface for audio adapters |
+| `src/audio/webrtc.py` | `WebRTCAudioAdapter` — implements AudioSource for WebRTC |
+| `src/audio/output_track.py` | `OutputAudioTrack` — MediaStreamTrack for sending audio to browser |
 | `src/session_manager.py` | `SessionManager` — tracks active session count |
 | `src/config.py` | All config loaded from env vars |
 | `tools/` | Function calling tools, auto-discovered by `ToolRegistry` |
+| `utils/audio_convert.py` | Audio resampling: 48kHz ↔ 16kHz/24kHz |
+
+### WebRTC Flow
+
+1. Browser calls `GET /ice-config` to get ICE server configuration
+2. Browser creates offer and sends to `POST /offer`
+3. Server creates `RTCPeerConnection`, sets up audio tracks, returns answer
+4. When browser's audio track arrives, server starts `VoiceSession`
+5. Audio flows: Browser (Opus 48kHz) → Server (PCM 16kHz) → Gemini → Server (PCM 24kHz) → Browser (Opus 48kHz)
 
 ### Tool system
 
@@ -48,11 +59,19 @@ All tools inherit `tools/base.py:BaseTool`. The `ToolRegistry` in `tools/__init_
 
 ### Audio format
 
-- **Input (browser → Gemini):** PCM 16kHz mono
-- **Output (Gemini → browser):** PCM 24kHz mono
+- **Input (browser → Gemini):** Opus 48kHz → PCM 16kHz (via soxr resample)
+- **Output (Gemini → browser):** PCM 24kHz → Opus 48kHz (via soxr resample)
+
+### Cloudflare TURN
+
+Configure TURN credentials in `.env`:
+```
+CLOUDFLARE_TURN_USERNAME=your_username
+CLOUDFLARE_TURN_CREDENTIAL=your_credential
+```
 
 ### Development phases
 
-1. **Phase 1 (current):** Basic structure with portfolio tool
-2. **Phase 2:** WebRTC with aiortc + Cloudflare TURN
+1. **Phase 1 (done):** Basic structure with portfolio tool
+2. **Phase 2 (done):** WebRTC with aiortc + Cloudflare TURN
 3. **Phase 3:** Deploy to Fly.io
